@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Miran Dil Akademisi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --duo-green: #58cc02;
+            --duo-blue: #1cb0f6;
+            --duo-red: #ff4b4b;
+            --duo-yellow: #ffc800;
+            --duo-border: #e5e5e5;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            margin: 0;
+            background-color: #fff;
+            color: #4b4b4b;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- Header / Nav --- */
+        nav {
+            width: 100%;
+            height: 70px;
+            border-bottom: 2px solid var(--duo-border);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 100;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            font-weight: 900;
+        }
+
+        .stat-item { display: flex; align-items: center; gap: 5px; }
+
+        /* --- Ana İçerik --- */
+        .container {
+            max-width: 600px;
+            width: 90%;
+            margin-top: 50px;
+            text-align: center;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 16px;
+            background: var(--duo-border);
+            border-radius: 10px;
+            margin-bottom: 40px;
+        }
+
+        #progress-bar {
+            width: 10%;
+            height: 100%;
+            background: var(--duo-green);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        /* --- Soru Alanı --- */
+        .question-box {
+            animation: fadeIn 0.5s;
+        }
+
+        h2 { font-size: 28px; margin-bottom: 30px; }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .option-card {
+            border: 2px solid var(--duo-border);
+            border-bottom: 5px solid var(--duo-border);
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.1s;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .option-card:hover { background-color: #f7f7f7; }
+
+        .option-card.selected {
+            background-color: #ddf4ff;
+            border-color: #84d8ff;
+            color: #1899d6;
+        }
+
+        /* --- Alt Kontrol Çubuğu --- */
+        .footer-check {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            height: 100px;
+            border-top: 2px solid var(--duo-border);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: white;
+        }
+
+        .btn-check {
+            width: 200px;
+            padding: 15px;
+            border: none;
+            border-radius: 15px;
+            background: var(--duo-green);
+            color: white;
+            font-weight: 900;
+            font-size: 18px;
+            box-shadow: 0 5px 0 #46a302;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .btn-check:active {
+            box-shadow: none;
+            transform: translateY(5px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div style="font-weight: 900; color: var(--duo-green); font-size: 24px;">MIRANGO</div>
+    <div class="stats">
+        <div class="stat-item" style="color: var(--duo-red);">❤️ <span id="lives">5</span></div>
+        <div class="stat-item" style="color: var(--duo-yellow);">🔥 <span id="streak">1</span></div>
+        <div class="stat-item" style="color: var(--duo-blue);">💎 <span id="gems">120</span></div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="progress-container">
+        <div id="progress-bar"></div>
+    </div>
+
+    <div id="game-area" class="question-box">
+        <h2 id="question-text">"Elma" kelimesinin İngilizcesi nedir?</h2>
+        
+        <div class="options-grid" id="options">
+            <div class="option-card" onclick="selectOption(this)">Banana</div>
+            <div class="option-card" onclick="selectOption(this)">Apple</div>
+            <div class="option-card" onclick="selectOption(this)">Watermelon</div>
+            <div class="option-card" onclick="selectOption(this)">Milk</div>
+        </div>
+    </div>
+</div>
+
+<div class="footer-check">
+    <button class="btn-check" onclick="checkAnswer()">Kontrol Et</button>
+</div>
+
+<script>
+    let currentStep = 1;
+    let totalSteps = 5;
+    let selectedValue = "";
+
+    function selectOption(el) {
+        // Tüm seçimleri temizle
+        document.querySelectorAll('.option-card').forEach(card => {
+            card.classList.remove('selected');
+        });
+        // Seçileni işaretle
+        el.classList.add('selected');
+        selectedValue = el.innerText;
+    }
+
+    function checkAnswer() {
+        if (!selectedValue) {
+            alert("Lütfen bir seçenek seç!");
+            return;
+        }
+
+        if (selectedValue === "Apple") {
+            alert("Harika! Doğru cevap.");
+            nextQuestion();
+        } else {
+            alert("Yanlış! Tekrar dene.");
+            let lives = document.getElementById('lives');
+            lives.innerText = parseInt(lives.innerText) - 1;
+        }
+    }
+
+    function nextQuestion() {
+        currentStep++;
+        let progress = (currentStep / totalSteps) * 100;
+        document.getElementById('progress-bar').style.width = progress + "%";
+
+        if (currentStep > totalSteps) {
+            document.getElementById('game-area').innerHTML = "<h2>Tebrikler! Bölümü bitirdin. 🏆</h2>";
+        } else {
+            // Burada yeni soruları yükletebilirsin
+            document.getElementById('question-text').innerText = "Yeni soru yükleniyor...";
+        }
+    }
+</script>
+
+</body>
+</html>
